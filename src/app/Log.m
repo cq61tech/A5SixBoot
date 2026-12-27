@@ -39,7 +39,7 @@
     A5Run(cmd, ^(NSString *s) {
         [self append:s];
     }, ^(int code) {
-        [self append:[NSString stringWithFormat:@"çıkış: %d\n\n", code]];
+        [self append:[NSString stringWithFormat:@"exit: %d\n\n", code]];
         if (code == 0) [self runFrom:index + 1];
     });
 }

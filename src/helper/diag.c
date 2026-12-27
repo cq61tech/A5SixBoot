@@ -23,7 +23,7 @@ int diag_free(const char *path, uint64_t *free_bytes, uint64_t *total_bytes) {
 static void print_sysctl(const char *label, const char *key) {
     char v[128] = {0};
     size_t n = sizeof v - 1;
-    printf("%s: %s\n", label, sysctlbyname(key, v, &n, NULL, 0) == 0 ? v : "okunamadı");
+    printf("%s: %s\n", label, sysctlbyname(key, v, &n, NULL, 0) == 0 ? v : "unreadable");
 }
 
 int diag_device(char *board, char *machine, size_t size) {
@@ -45,16 +45,16 @@ int diag_status(void) {
     uint64_t mem = 0, f, t;
     size_t n = sizeof mem;
     int i;
-    printf("A5/A5X: %s\n", diag_device(board, device, sizeof board) ? "destekleniyor" : "desteklenmiyor");
+    printf("A5/A5X: %s\n", diag_device(board, device, sizeof board) ? "supported" : "not supported");
     print_sysctl("Model", "hw.machine");
-    print_sysctl("Kart", "hw.model");
-    print_sysctl("Yapı", "kern.osversion");
+    print_sysctl("Board", "hw.model");
+    print_sysctl("Build", "kern.osversion");
     if (sysctlbyname("hw.memsize", &mem, &n, NULL, 0) == 0)
         printf("RAM: %llu MB\n", (unsigned long long)(mem >> 20));
     for (i = 0; i < 2; i++)
         if (diag_free(paths[i], &f, &t) == 0)
-            printf("%s: %llu / %llu MB boş\n", paths[i], (unsigned long long)(f >> 20), (unsigned long long)(t >> 20));
-    printf("İkincil bölüm: %s\n", access("/dev/disk0s1s3", F_OK) == 0 ? "mevcut" : "yok");
+            printf("%s: %llu / %llu MB free\n", paths[i], (unsigned long long)(f >> 20), (unsigned long long)(t >> 20));
+    printf("Second partition: %s\n", access("/dev/disk0s1s3", F_OK) == 0 ? "present" : "none");
     return 0;
 }
 
@@ -72,7 +72,7 @@ int diag_disks(void) {
     int rc = 1, fd = open("/dev/rdisk0s1", O_RDONLY);
     if (fd < 0) { perror("rdisk0s1"); return 1; }
     if (ioctl(fd, A5_GETBLOCKSIZE, &bs) != 0 || bs < 512 || bs > 65536) goto done;
-    printf("Blok boyutu: %u\n", bs);
+    printf("Block size: %u\n", bs);
     head = malloc(bs);
     if (!head || pread(fd, head, bs, bs) != (ssize_t)bs || memcmp(head, "EFI PART", 8)) goto done;
     table = le(head + 72, 8);
@@ -95,7 +95,7 @@ int diag_disks(void) {
     }
     rc = 0;
 done:
-    if (rc) puts("Bölüm tablosu okunamadı");
+    if (rc) puts("Could not read partition table");
     free(head);
     free(ent);
     close(fd);

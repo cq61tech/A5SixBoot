@@ -19,11 +19,11 @@ static int check_text(const char *text, const char *version) {
     const char *p = strstr(text, "<key>ProductVersion</key>");
     char found[16] = {0};
     if (p) p = strstr(p, "<string>");
-    if (!p || sscanf(p + 8, "%15[0-9.]", found) != 1) { puts("Sürüm okunamadı"); return 1; }
-    printf("Sürüm: %s\n", found);
-    if (strcmp(found, version)) { puts("Seçilen sürümle uyuşmuyor"); return 1; }
-    if (!strstr(text, want_machine)) { printf("%s kaydı bulunamadı\n", want_machine); return 1; }
-    puts("Manifest kontrolü geçti (imza ve bütünlük doğrulanmadı)");
+    if (!p || sscanf(p + 8, "%15[0-9.]", found) != 1) { puts("Could not read version"); return 1; }
+    printf("Version: %s\n", found);
+    if (strcmp(found, version)) { puts("Does not match the selected version"); return 1; }
+    if (!strstr(text, want_machine)) { printf("No %s entry found\n", want_machine); return 1; }
+    puts("Manifest check passed (signature and integrity not verified)");
     return 0;
 }
 
@@ -90,12 +90,12 @@ static int check_zip(FILE *f, long size, const char *version) {
             local = (long)le(h + 42, 4);
         }
     }
-    printf("%s DeviceTree: %s\n", want_board, board ? "var" : "yok");
+    printf("%s DeviceTree: %s\n", want_board, board ? "found" : "missing");
     if (!board || local < 0) goto done;
     text = read_entry(f, local, method, csize, usize);
     if (text) { rc = check_text(text, version); free(text); }
 done:
-    if (rc) puts("IPSW kontrolü başarısız");
+    if (rc) puts("IPSW check failed");
     free(buf);
     return rc;
 }
@@ -107,13 +107,13 @@ int diag_ipsw(const char *path, const char *version, const char *board, const ch
     int rc = 1;
     want_board = board;
     want_machine = machine;
-    if (!f) { perror("dosya"); return 1; }
-    if (fseek(f, 0, SEEK_END) || (size = ftell(f)) <= 0) { puts("Dosya okunamadı"); fclose(f); return 1; }
+    if (!f) { perror("file"); return 1; }
+    if (fseek(f, 0, SEEK_END) || (size = ftell(f)) <= 0) { puts("Could not read file"); fclose(f); return 1; }
     if (len > 6 && !strcmp(path + len - 6, ".plist")) {
         char *text = size <= LIMIT ? calloc(1, (size_t)size + 1) : NULL;
         rewind(f);
         if (text && fread(text, 1, (size_t)size, f) == (size_t)size) rc = check_text(text, version);
-        else puts("Manifest okunamadı");
+        else puts("Could not read manifest");
         free(text);
     } else {
         rc = check_zip(f, size, version);

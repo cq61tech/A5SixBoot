@@ -19,8 +19,8 @@
     _status.editable = NO;
     _status.font = [UIFont boldSystemFontOfSize:17];
     [self.view addSubview:_status];
-    NSArray *buttons = @[A5Button(@"Sihirbazı Başlat", self, @selector(start)),
-                         A5Button(@"Disk Raporu", self, @selector(disks))];
+    NSArray *buttons = @[A5Button(@"Start Wizard", self, @selector(start)),
+                         A5Button(@"Disk Report", self, @selector(disks))];
     CGFloat y = 240;
     for (UIButton *b in buttons) {
         b.frame = CGRectMake(20, y, w - 40, 48);
@@ -37,7 +37,7 @@
     A5Run(@[@"status"], ^(NSString *s) {
         _status.text = [_status.text stringByAppendingString:s];
     }, ^(int code) {
-        if (code != 0) _status.text = [_status.text stringByAppendingFormat:@"Helper hatası: %d", code];
+        if (code != 0) _status.text = [_status.text stringByAppendingFormat:@"Helper error: %d", code];
     });
 }
 
@@ -49,7 +49,7 @@
 }
 
 - (void)disks {
-    A5Log *log = [[A5Log alloc] initWithTitle:@"Disk Raporu" commands:@[@[@"inspect-disks"]]];
+    A5Log *log = [[A5Log alloc] initWithTitle:@"Disk Report" commands:@[@[@"inspect-disks"]]];
     [self.navigationController pushViewController:log animated:YES];
 }
 @end

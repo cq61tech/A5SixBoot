@@ -30,14 +30,14 @@ static NSString * const kMedia = @"/var/mobile/Media/A5SixBoot";
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    NSArray *titles = @[@"Çalışma Modu", @"Hedef ve Kaynak", @"Bölümleme", @"Yapılandırma", @"Ön Kontrol"];
+    NSArray *titles = @[@"Mode", @"Target and Source", @"Partitioning", @"Configuration", @"Preflight"];
     self.title = titles[_step];
     A5StyleTable(self.tableView);
     _versions = @[@"6.1.3", @"6.1.2", @"6.1", @"6.0.1", @"6.0"];
     NSArray *all = [[NSFileManager defaultManager] contentsOfDirectoryAtPath:kMedia error:NULL];
     _files = [all filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"self ENDSWITH '.ipsw' OR self ENDSWITH '.plist'"]] ?: @[];
-    NSString *nextTitle = _step == StepCheck ? @"Çalıştır" : @"İleri";
-    UIBarButtonItem *back = [[UIBarButtonItem alloc] initWithTitle:@"Geri" style:UIBarButtonItemStyleBordered target:self action:@selector(back)];
+    NSString *nextTitle = _step == StepCheck ? @"Run" : @"Next";
+    UIBarButtonItem *back = [[UIBarButtonItem alloc] initWithTitle:@"Back" style:UIBarButtonItemStyleBordered target:self action:@selector(back)];
     UIBarButtonItem *space = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:NULL];
     UIBarButtonItem *next = [[UIBarButtonItem alloc] initWithTitle:nextTitle style:UIBarButtonItemStyleDone target:self action:@selector(next)];
     self.toolbarItems = @[back, space, next];
@@ -57,7 +57,7 @@ static NSString * const kMedia = @"/var/mobile/Media/A5SixBoot";
         [self.tableView reloadData];
     }, ^(int code) {
         _passed = code == 0;
-        if (code != 0) [_report appendFormat:@"çıkış: %d", code];
+        if (code != 0) [_report appendFormat:@"exit: %d", code];
         [self.tableView reloadData];
         [self refresh];
     });
@@ -76,12 +76,12 @@ static NSString * const kMedia = @"/var/mobile/Media/A5SixBoot";
 - (void)next {
     [self.view endEditing:YES];
     if (_step == StepCheck) {
-        UIAlertController *a = [UIAlertController alertControllerWithTitle:@"DRY_RUN" message:@"Salt okunur kontrol çalıştırılacak." preferredStyle:UIAlertControllerStyleAlert];
-        [a addAction:[UIAlertAction actionWithTitle:@"Vazgeç" style:UIAlertActionStyleCancel handler:nil]];
-        [a addAction:[UIAlertAction actionWithTitle:@"Çalıştır" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+        UIAlertController *a = [UIAlertController alertControllerWithTitle:@"DRY_RUN" message:@"A read-only check will run." preferredStyle:UIAlertControllerStyleAlert];
+        [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+        [a addAction:[UIAlertAction actionWithTitle:@"Run" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
             NSString *path = [kMedia stringByAppendingPathComponent:_o[@"file"]];
             NSArray *cmds = @[@[@"inspect-ipsw", path, _o[@"version"]], @[@"inspect-disks"], [self planArguments]];
-            [self.navigationController pushViewController:[[A5Log alloc] initWithTitle:@"Canlı Log" commands:cmds] animated:YES];
+            [self.navigationController pushViewController:[[A5Log alloc] initWithTitle:@"Live Log" commands:cmds] animated:YES];
         }]];
         [self presentViewController:a animated:YES completion:nil];
         return;
@@ -106,8 +106,8 @@ static NSString * const kMedia = @"/var/mobile/Media/A5SixBoot";
 }
 
 - (NSString *)tableView:(UITableView *)t titleForHeaderInSection:(NSInteger)s {
-    if (_step == StepSource) return s == 0 ? @"iOS Sürümü" : kMedia;
-    if (_step == StepCheck) return s == 0 ? @"Rapor" : @"Onaylar";
+    if (_step == StepSource) return s == 0 ? @"iOS Version" : kMedia;
+    if (_step == StepCheck) return s == 0 ? @"Report" : @"Confirmations";
     return nil;
 }
 
@@ -128,12 +128,12 @@ static NSString * const kMedia = @"/var/mobile/Media/A5SixBoot";
     A5StyleCell(c);
     NSInteger r = p.row;
     if (_step == StepMode) {
-        c.textLabel.text = r == 0 ? @"Yeniden Bölümlemeli Dual-Boot" : @"Sadece RAM'den Boot";
+        c.textLabel.text = r == 0 ? @"Repartitioned Dual-Boot" : @"RAM Boot Only";
         if ([self dual] == (r == 0)) c.accessoryType = UITableViewCellAccessoryCheckmark;
     } else if (_step == StepSource) {
         BOOL isVersion = p.section == 0;
         if (!isVersion && !_files.count) {
-            c.textLabel.text = @"Dosya yok";
+            c.textLabel.text = @"No files";
         } else {
             NSString *value = isVersion ? _versions[r] : _files[r];
             c.textLabel.text = value;
@@ -141,7 +141,7 @@ static NSString * const kMedia = @"/var/mobile/Media/A5SixBoot";
         }
     } else if (_step == StepPartition) {
         NSString *key = r == 0 ? @"system" : @"data";
-        c.textLabel.text = [NSString stringWithFormat:@"%@  %@ MB", r == 0 ? @"iOS 6 Sistem" : @"iOS 6 Data", _o[key]];
+        c.textLabel.text = [NSString stringWithFormat:@"%@  %@ MB", r == 0 ? @"iOS 6 System" : @"iOS 6 Data", _o[key]];
         UIStepper *st = [[UIStepper alloc] init];
         st.minimumValue = r == 0 ? 1280 : 1024;
         st.maximumValue = r == 0 ? 3072 : 8192;
@@ -152,7 +152,7 @@ static NSString * const kMedia = @"/var/mobile/Media/A5SixBoot";
         c.accessoryView = st;
     } else if (_step == StepOptions) {
         if (r < 3) {
-            NSArray *names = @[@"Jailbreak", @"Hacktivate (deneysel)", @"Verbose boot (-v)"];
+            NSArray *names = @[@"Jailbreak", @"Hacktivate (experimental)", @"Verbose boot (-v)"];
             NSArray *keys = @[@"jailbreak", @"hacktivate", @"verbose"];
             c.textLabel.text = names[r];
             c.accessoryView = [self switchWithTag:r on:[_o[keys[r]] boolValue]];
@@ -170,7 +170,7 @@ static NSString * const kMedia = @"/var/mobile/Media/A5SixBoot";
     } else if (p.section == 1) {
         c.textLabel.font = [UIFont boldSystemFontOfSize:13];
         c.textLabel.numberOfLines = 0;
-        c.textLabel.text = r == 0 ? @"Bölümleme veri kaybına yol açabilir" : @"iOS 6'da parola koyma, cihazı sıfırlama";
+        c.textLabel.text = r == 0 ? @"Partitioning can cause data loss" : @"Do not set a passcode or erase on iOS 6";
         c.accessoryView = [self switchWithTag:10 + r on:r == 0 ? _ackData : _ackPass];
     } else {
         c.textLabel.font = [UIFont fontWithName:@"Courier" size:14];
