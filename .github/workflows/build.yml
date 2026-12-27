@@ -21,8 +21,8 @@ jobs:
           mkdir -p "$THEOS/toolchain"
           curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJf - -C "$THEOS/toolchain/"
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
-          git -C /tmp/sdks sparse-checkout set iPhoneOS9.3.sdk
-          cp -R /tmp/sdks/iPhoneOS9.3.sdk "$THEOS/sdks/"
+          git -C /tmp/sdks sparse-checkout set iPhoneOS12.4.sdk
+          cp -R /tmp/sdks/iPhoneOS12.4.sdk "$THEOS/sdks/"
       - name: Build
         run: |
           chmod 755 layout/DEBIAN/postinst layout/DEBIAN/prerm

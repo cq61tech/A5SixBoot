@@ -12,7 +12,7 @@ Yerel dosyalar: `/var/mobile/Media/A5SixBoot/`
 
 ## Derleme
 
-GitHub Actions `build` iş akışı `.deb` dosyasını `a5sixboot-deb` artifact'i olarak üretir. Kullanılanlar: theos/theos, L1ghtmann/llvm-project iOS araç zinciri, theos/sdks `iPhoneOS9.3.sdk` (hedef 8.0, armv7).
+GitHub Actions `build` iş akışı `.deb` dosyasını `a5sixboot-deb` artifact'i olarak üretir. Kullanılanlar: theos/theos, L1ghtmann/llvm-project iOS araç zinciri, theos/sdks `iPhoneOS12.4.sdk` (hedef 8.0, armv7).
 
 ## Plan
 
