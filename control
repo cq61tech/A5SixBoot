@@ -1,0 +1,9 @@
+Package: io.github.cq61tech.a5sixboot
+Name: A5SixBoot
+Version: 0.0.1
+Architecture: iphoneos-arm
+Description: A5/A5X dual-boot tool, read-only diagnostics release
+Maintainer: cq61tech
+Author: cq61tech
+Section: Utilities
+Depends: firmware (>= 8.0), firmware (<< 9.0)

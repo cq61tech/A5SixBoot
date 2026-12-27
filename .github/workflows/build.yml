@@ -1,0 +1,34 @@
+name: build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  deb:
+    runs-on: ubuntu-22.04
+    env:
+      THEOS: ${{ github.workspace }}/../theos
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot perl make git curl xz-utils build-essential libtinfo5 libz3-dev zlib1g-dev
+      - name: Theos, toolchain, SDK
+        run: |
+          set -euo pipefail
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          mkdir -p "$THEOS/toolchain"
+          curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJf - -C "$THEOS/toolchain/"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
+          git -C /tmp/sdks sparse-checkout set iPhoneOS9.3.sdk
+          cp -R /tmp/sdks/iPhoneOS9.3.sdk "$THEOS/sdks/"
+      - name: Build
+        run: |
+          chmod 755 layout/DEBIAN/postinst layout/DEBIAN/prerm
+          make package FINALPACKAGE=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a5sixboot-deb
+          path: packages/*.deb
+          if-no-files-found: error

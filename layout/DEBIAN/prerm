@@ -1,0 +1,4 @@
+#!/bin/sh
+H=/usr/libexec/a5sixboot/a5sixhelper
+[ -f "$H" ] && chmod 0755 "$H"
+exit 0
